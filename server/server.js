@@ -10,7 +10,8 @@ const tournament = require('./tournament');
 const { cleanupInactiveRooms: cleanupRooms } = require('./rooms');
 
 const PORT = process.env.PORT || 3000;
-const CLIENT_DIR = path.join(__dirname, '../client');
+// Serves the built client (npm run build at the repo root) so one process can host everything.
+const CLIENT_DIR = path.join(__dirname, '../dist');
 
 const mimeTypes = {
   '.html': 'text/html',
@@ -24,7 +25,18 @@ const mimeTypes = {
 };
 
 function serveStatic(req, res) {
-  let filePath = path.join(CLIENT_DIR, req.url === '/' ? 'index.html' : req.url);
+  if (req.url === '/healthz') {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ ok: true, rooms: rooms.rooms.size, uptime: process.uptime() }));
+    return;
+  }
+  const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
+  let filePath = path.normalize(path.join(CLIENT_DIR, urlPath === '/' ? 'index.html' : urlPath));
+  if (!filePath.startsWith(CLIENT_DIR)) {
+    res.writeHead(403);
+    res.end('Forbidden');
+    return;
+  }
   const ext = path.extname(filePath);
   const contentType = mimeTypes[ext] || 'application/octet-stream';
 
@@ -85,7 +97,7 @@ wss.on('connection', (ws) => {
   });
 });
 
-setInterval(() => {
+const heartbeat = setInterval(() => {
   wss.clients.forEach((ws) => {
     if (!ws.isAlive) {
       return ws.terminate();
@@ -95,9 +107,12 @@ setInterval(() => {
   });
   cleanupRooms();
 }, 30000);
+heartbeat.unref();
 
-server.listen(PORT, () => {
-  console.log(`Connect 4 server running on http://localhost:${PORT}`);
-});
+if (require.main === module) {
+  server.listen(PORT, () => {
+    console.log(`Connect 4 server running on http://localhost:${PORT}`);
+  });
+}
 
 module.exports = { server, wss };
