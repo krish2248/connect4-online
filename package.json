@@ -1,14 +1,23 @@
 {
-  "name": "connect4-server",
-  "version": "1.0.0",
-  "main": "server/server.js",
+  "name": "connect4-online",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "description": "Connect 4 with a perfect-play solver, daily puzzles, analysis and online play",
   "scripts": {
-    "start": "node server/server.js",
-    "dev": "node --watch server/server.js",
-    "install": "cd server && npm install"
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "start": "node server/server.js"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
-    "ws": "^8.17.0",
-    "uuid": "^9.0.0"
+    "peerjs": "^1.5.5"
   }
 }

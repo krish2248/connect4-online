@@ -452,6 +452,16 @@ function handleRequestRematch(ws, payload) {
     return;
   }
 
+  // Both players must ask. Previously a second request only re-sent the offer and the
+  // game never restarted.
+  room.rematchVotes = room.rematchVotes || new Set();
+  room.rematchVotes.add(ws.playerId);
+  if (room.rematchVotes.size >= 2) {
+    room.rematchVotes = null;
+    restartGame(room);
+    return;
+  }
+
   const opponent = room.players.find(p => p.id !== ws.playerId);
   if (opponent && opponent.ws && opponent.ws.readyState === 1) {
     send(opponent.ws, 'rematchOffered', { fromPlayerId: ws.playerId });
