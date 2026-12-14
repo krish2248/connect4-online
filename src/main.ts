@@ -13,13 +13,12 @@ void initPortal().catch(() => {});
 
 const GAME_ID = 'connect4';
 const THEMES = [
-  { id: 'classic', label: 'Classic' },
   { id: 'dark', label: 'Dark' },
-  { id: 'midnight', label: 'Midnight Blue' },
+  { id: 'classic', label: 'Classic' },
   { id: 'daylight', label: 'Daylight' },
 ];
-// Only these four exist now; a saved theme that was removed (or a shared arcade theme) falls back to Classic.
-if (!THEMES.some((t) => t.id === initTheme(GAME_ID, 'classic'))) setTheme(GAME_ID, 'classic');
+// Dark is the default; a saved theme that was removed (or a shared arcade theme) falls back to Dark.
+if (!THEMES.some((t) => t.id === initTheme(GAME_ID, 'dark'))) setTheme(GAME_ID, 'dark');
 const app = document.getElementById('app')!;
 const view = document.getElementById('view')!;
 const engine = new Engine();
