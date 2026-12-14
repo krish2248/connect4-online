@@ -1,5 +1,5 @@
 import { WIDTH, HEIGHT, type Cell } from './engine/position';
-import { prefersReducedMotion, tone, noise, currentTheme } from './kit/kit';
+import { prefersReducedMotion, tone, noise } from './kit/kit';
 import type { Scores } from './engine/protocol';
 import { describe } from './engine/solver';
 
@@ -14,14 +14,12 @@ export class BoardView {
   private discs: HTMLElement;
   private cols: HTMLButtonElement[] = [];
   private ghost: HTMLElement;
-  private ascii: HTMLPreElement;
   private hintRow: HTMLElement;
   private board: Cell[][] = Array.from({ length: WIDTH }, () => Array<Cell>(HEIGHT).fill(0));
   private hover = -1;
   turnColor: 1 | 2 = 1;
   enabled = false;
   private lastMove: [number, number] | null = null;
-  private winCells: [number, number][] = [];
 
   constructor(host: HTMLElement, private opts: BoardOpts) {
     this.el = document.createElement('div');
@@ -36,19 +34,16 @@ export class BoardView {
         <div class="discs"></div>
         <div class="ghost disc" aria-hidden="true"></div>
         <svg class="frame" viewBox="0 0 700 600" preserveAspectRatio="none" aria-hidden="true">
-          <defs><mask id="holes"><rect width="700" height="600" fill="#fff"/><g fill="#000">${holes}</g></mask>
-          <pattern id="woodgrain" width="140" height="600" patternUnits="userSpaceOnUse"><rect width="140" height="600" fill="#9a6234"/><path d="M10 0 C 30 150, -10 300, 14 600 M44 0 C 60 200, 30 380, 50 600 M80 0 C 96 160, 70 330, 88 600 M118 0 C 128 220, 104 400, 122 600" stroke="#7a4a24" stroke-width="5" fill="none" opacity="0.6"/><path d="M26 0 C 40 180, 18 360, 32 600 M100 0 C 112 150, 92 300, 106 600" stroke="#b4783f" stroke-width="3" fill="none" opacity="0.5"/></pattern><radialGradient id="rim" cx="50%" cy="40%" r="60%"><stop offset="0.8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.35"/></radialGradient></defs>
+          <defs><mask id="holes"><rect width="700" height="600" fill="#fff"/><g fill="#000">${holes}</g></mask></defs>
           <rect class="frame-face" width="700" height="600" rx="28" mask="url(#holes)"/>
           <g class="hole-rims" fill="none">${Array.from({ length: WIDTH * HEIGHT }, (_, i) => { const { cx, cy } = hole(i % WIDTH, Math.floor(i / WIDTH)); return `<circle cx="${cx}" cy="${cy}" r="38"/>`; }).join('')}</g>
         </svg>
         <div class="cols"></div>
         <div class="sweep" aria-hidden="true"></div>
-      </div>
-      <pre class="ascii" aria-hidden="true"></pre>`;
+      </div>`;
     host.append(this.el);
     this.discs = this.el.querySelector('.discs')!;
     this.ghost = this.el.querySelector('.ghost')!;
-    this.ascii = this.el.querySelector('.ascii')!;
     this.hintRow = this.el.querySelector('.hint-row')!;
     const colsEl = this.el.querySelector('.cols')!;
     for (let c = 0; c < WIDTH; c++) {
@@ -63,14 +58,12 @@ export class BoardView {
       colsEl.append(b);
       this.cols.push(b);
     }
-    this.renderAscii();
     this.updateLabels();
   }
 
   private setHover(c: number): void {
     this.hover = c;
     this.renderGhost();
-    this.renderAscii();
   }
 
   private renderGhost(): void {
@@ -101,7 +94,6 @@ export class BoardView {
   setPosition(moves: number[]): void {
     this.board = Array.from({ length: WIDTH }, () => Array<Cell>(HEIGHT).fill(0));
     this.discs.innerHTML = '';
-    this.winCells = [];
     this.el.querySelector('.sweep')!.classList.remove('on');
     this.lastMove = null;
     moves.forEach((c, i) => {
@@ -112,7 +104,6 @@ export class BoardView {
       this.lastMove = [c, r];
     });
     this.markLast();
-    this.renderAscii();
     this.updateLabels();
     this.showHints(null);
   }
@@ -123,7 +114,7 @@ export class BoardView {
     d.dataset.cell = `${c},${r}`;
     this.place(d, c, r);
     this.discs.append(d);
-    if (animate && !prefersReducedMotion() && currentTheme() !== 'terminal') {
+    if (animate && !prefersReducedMotion()) {
       const fall = HEIGHT - r + 0.6;
       const dur = 140 + Math.sqrt(fall) * 120;
       d.animate(
@@ -147,11 +138,10 @@ export class BoardView {
     this.addDisc(c, r, p, true);
     this.lastMove = [c, r];
     this.markLast();
-    this.renderAscii();
     this.updateLabels();
     this.showHints(null);
     const fall = HEIGHT - r + 0.6;
-    const t = prefersReducedMotion() || currentTheme() === 'terminal' ? 0 : 140 + Math.sqrt(fall) * 120;
+    const t = prefersReducedMotion() ? 0 : 140 + Math.sqrt(fall) * 120;
     return new Promise((res) =>
       setTimeout(() => {
         clack(r);
@@ -166,7 +156,6 @@ export class BoardView {
   }
 
   showWin(cells: [number, number][]): void {
-    this.winCells = cells;
     for (const [c, r] of cells) this.discs.querySelector(`[data-cell="${c},${r}"]`)?.classList.add('win');
     const sorted = [...cells].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
     const [a, b] = [sorted[0], sorted[sorted.length - 1]];
@@ -185,7 +174,6 @@ export class BoardView {
     sweep.classList.remove('on');
     void sweep.offsetWidth;
     sweep.classList.add('on');
-    this.renderAscii();
   }
 
   /** Solver hints above each column. */
@@ -219,31 +207,11 @@ export class BoardView {
     return this.hover;
   }
 
-  private renderAscii(): void {
-    const sym = (v: Cell, c: number, r: number) => {
-      const won = this.winCells.some(([a, b]) => a === c && b === r);
-      if (v === 1) return won ? '@' : 'X';
-      if (v === 2) return won ? '#' : 'O';
-      return '.';
-    };
-    let s = '  ' + [...Array(WIDTH).keys()].map((c) => (c === this.hover && this.enabled ? 'v' : String(c + 1))).join(' ') + '\n';
-    for (let r = HEIGHT - 1; r >= 0; r--) s += ' |' + this.board.map((col, c) => sym(col[r], c, r)).join(' ') + '|\n';
-    s += ' +' + '-'.repeat(WIDTH * 2 - 1) + '+';
-    this.ascii.textContent = s;
-  }
 }
 
 function clack(row: number): void {
-  const theme = currentTheme();
-  if (theme === 'wood') {
-    tone({ freq: 180 + row * 12, dur: 0.09, type: 'triangle', gain: 0.35 });
-    noise({ dur: 0.05, gain: 0.25, freq: 900, q: 2 });
-  } else if (theme === 'terminal') {
-    tone({ freq: 880 + row * 40, dur: 0.04, type: 'square', gain: 0.06 });
-  } else {
-    noise({ dur: 0.06, gain: 0.4, freq: 2600 - row * 140, q: 3 });
-    tone({ freq: 420 + row * 35 + Math.random() * 20, dur: 0.08, type: 'triangle', gain: 0.18 });
-  }
+  noise({ dur: 0.06, gain: 0.4, freq: 2600 - row * 140, q: 3 });
+  tone({ freq: 420 + row * 35 + Math.random() * 20, dur: 0.08, type: 'triangle', gain: 0.18 });
 }
 
 export function confetti(): void {

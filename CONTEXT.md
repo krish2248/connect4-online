@@ -12,10 +12,11 @@ Live: https://krish2248.github.io/connect4-online/
   - Server kept; fixed: multiplayer rematch never restarted when both players asked; static file path traversal; added /healthz, serves `dist/`, exported for tests; 6 node:test WebSocket tests.
   - Deleted SESSION.md (claimed "LIVE ON RENDER").
   - Repo renamed to connect4-online.
+- 2026-12-14: themes cut to four (Classic, Dark, Midnight Blue, Daylight) at Krish's request. Removed Forest, Sunset, Wooden Board and the shared hub themes (Light, Neon Arcade, Paper, Terminal ASCII). Dark matches 2048-Dark: near-black, white vs jade-green discs. `mountHubBar({ hubThemes: false })` hides hub themes; a saved removed theme falls back to Classic.
 
 ## Architecture
 - `src/engine/position.ts` bitboard + 2D rules; `solver.ts`; `game.ts` (UI model + heuristic minimax ported from server/ai.js); `worker.ts` (analysis, bots, daily puzzle, review) + `protocol.ts` (typed worker client).
-- `src/board.ts` board view (drop animation, ghost, win sweep, ASCII renderer, confetti).
+- `src/board.ts` board view (drop animation, ghost, win sweep, confetti).
 - `src/net/online.ts` P2P (PeerJS) or server transport; `src/stats.ts` local stats/ELO/daily streak; `src/portal.ts` portal SDK adapters; `src/kit/` arcade kit.
 - Solver speed ≈ 1.2M nodes/s in Chromium: most positions from ~8–12 stones solve in < 2 s; earlier ones show "?".
 

@@ -1,6 +1,6 @@
 import './kit/arcade.css';
 import './styles.css';
-import { mountHubBar, initTheme, sfx, toast, todayKey, ads, store, prefersReducedMotion } from './kit/kit';
+import { mountHubBar, initTheme, setTheme, sfx, toast, todayKey, ads, store, prefersReducedMotion } from './kit/kit';
 import { BoardView, confetti } from './board';
 import { Game } from './engine/game';
 import { Engine, type BotId, type Review, type Puzzle } from './engine/protocol';
@@ -12,7 +12,14 @@ import { initPortal } from './portal';
 void initPortal().catch(() => {});
 
 const GAME_ID = 'connect4';
-initTheme(GAME_ID, 'classic');
+const THEMES = [
+  { id: 'classic', label: 'Classic' },
+  { id: 'dark', label: 'Dark' },
+  { id: 'midnight', label: 'Midnight Blue' },
+  { id: 'daylight', label: 'Daylight' },
+];
+// Only these four exist now; a saved theme that was removed (or a shared arcade theme) falls back to Classic.
+if (!THEMES.some((t) => t.id === initTheme(GAME_ID, 'classic'))) setTheme(GAME_ID, 'classic');
 const app = document.getElementById('app')!;
 const view = document.getElementById('view')!;
 const engine = new Engine();
@@ -23,18 +30,8 @@ const playerName = () => store.get<string>('c4:name', 'Player');
 mountHubBar(app, {
   gameId: GAME_ID,
   title: 'Connect 4',
-  extraThemes: [
-    { id: 'classic', label: 'Classic' },
-    { id: 'midnight', label: 'Midnight Blue' },
-    { id: 'forest', label: 'Forest' },
-    { id: 'sunset', label: 'Sunset' },
-    { id: 'daylight', label: 'Daylight' },
-    { id: 'wood', label: 'Wooden Board' },
-  ],
-});
-document.querySelector<HTMLSelectElement>('#hub-theme')?.querySelectorAll('option').forEach((o) => {
-  if (o.value === 'neon') o.textContent = 'Neon Arcade';
-  if (o.value === 'terminal') o.textContent = 'Terminal (ASCII)';
+  extraThemes: THEMES,
+  hubThemes: false,
 });
 
 let cleanup: (() => void) | null = null;
