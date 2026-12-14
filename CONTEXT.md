@@ -13,6 +13,7 @@ Live: https://krish2248.github.io/connect4-online/
   - Deleted SESSION.md (claimed "LIVE ON RENDER").
   - Repo renamed to connect4-online.
 - 2026-12-14: themes cut to four (Classic, Dark, Midnight Blue, Daylight) at Krish's request. Removed Forest, Sunset, Wooden Board and the shared hub themes (Light, Neon Arcade, Paper, Terminal ASCII). Dark matches 2048-Dark: near-black, white vs jade-green discs. `mountHubBar({ hubThemes: false })` hides hub themes; a saved removed theme falls back to Classic.
+- 2026-12-14 (later): Midnight Blue removed too; Dark is now the default (first-visit theme and fallback for removed themes).
 
 ## Architecture
 - `src/engine/position.ts` bitboard + 2D rules; `solver.ts`; `game.ts` (UI model + heuristic minimax ported from server/ai.js); `worker.ts` (analysis, bots, daily puzzle, review) + `protocol.ts` (typed worker client).

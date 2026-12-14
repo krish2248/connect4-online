@@ -13,7 +13,7 @@ Connect 4 in the browser with bots that have personalities, a perfect-play solve
 - **Post-game analysis**: every move graded best / good / mistake / blunder against the solver, with accuracy % for both players; click any move to see all options.
 - **Online**: peer-to-peer room links (WebRTC), rematch with alternating first move, emotes. With `VITE_SERVER_URL` set it uses the Node server instead (rooms, spectators, server-side turn timer, tournaments, chat, ELO).
 - Gravity drop with squash-and-stretch, ghost disc, winning-line sweep, confetti for wins against Expert/Grandmaster/online; synthesized sounds (pitch varies by row).
-- 4 themes: Classic, Dark (white and jade-green discs on near-black), Midnight Blue, Daylight.
+- 3 themes: Dark (default; white and jade-green discs on near-black), Classic, Daylight.
 - Keyboard 1–7 or ←/→ + Enter; stats page with win rate by colour and opponent, average accuracy, streaks and a rating chart.
 
 ## Run
