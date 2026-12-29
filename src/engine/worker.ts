@@ -4,10 +4,17 @@ import { Position, WIDTH } from './position';
 import { Solver, movesToEnd } from './solver';
 import { Game, heuristicMove, givesAwayWin } from './game';
 import { seeded, hashString } from '../kit/kit';
+import { Book } from './book';
+import { grandmasterMove } from './grandmaster';
+import bookUrl from './book.bin?url';
 import type { BotId, Request, Response, Review, Puzzle } from './protocol';
 
 const solver = new Solver();
-const ORDER = [3, 2, 4, 1, 5, 0, 6];
+let book: Promise<Book | null> | undefined;
+const loadBook = () =>
+  (book ??= fetch(bookUrl)
+    .then(async (r) => (r.ok ? new Book(new Uint8Array(await r.arrayBuffer())) : null))
+    .catch(() => null));
 
 function analyse(moves: number[], budget: number): (number | null | undefined)[] {
   return solver.analyse(Position.fromMoves(moves), budget);
@@ -20,17 +27,7 @@ function winsNow(g: Game, c: number): boolean {
   return won;
 }
 
-function pickBest(scores: (number | null | undefined)[]): number | null {
-  let best: number | null = null;
-  for (const c of ORDER) {
-    const s = scores[c];
-    if (typeof s !== 'number') continue;
-    if (best === null || s > (scores[best] as number)) best = c;
-  }
-  return best;
-}
-
-function botMove(moves: number[], bot: BotId): number {
+async function botMove(moves: number[], bot: BotId): Promise<number> {
   const g = Game.from(moves);
   const valid = g.validMoves();
   const rng = Math.random;
@@ -51,18 +48,7 @@ function botMove(moves: number[], bot: BotId): number {
     case 'expert':
       return heuristicMove(moves, 7, rng, 0);
     case 'grandmaster': {
-      if (moves.length === 0) return 3;
-      if (moves.length >= 8) {
-        const scores = analyse(moves, 1_500_000);
-        if (scores.every((s) => s !== undefined)) {
-          const b = pickBest(scores);
-          if (b !== null) return b;
-        }
-        // partially known: never pick a column proven to lose if something better is known
-        const known = pickBest(scores);
-        if (known !== null && (scores[known] as number) > 0) return known;
-      }
-      return heuristicMove(moves, 8, rng, 0);
+      return grandmasterMove(moves, solver, await loadBook()) ?? heuristicMove(moves, 8, rng, 0);
     }
   }
 }
@@ -128,12 +114,12 @@ function review(moves: number[], post: (r: Response) => void, id: number): Revie
   return out;
 }
 
-self.onmessage = (e: MessageEvent<Request>) => {
+self.onmessage = async (e: MessageEvent<Request>) => {
   const req = e.data;
   const post = (r: Response) => (self as unknown as Worker).postMessage(r);
   try {
     if (req.type === 'analyse') post({ id: req.id, type: 'analyse', scores: analyse(req.moves, req.budget ?? 2_000_000) });
-    else if (req.type === 'bot') post({ id: req.id, type: 'bot', col: botMove(req.moves, req.bot) });
+    else if (req.type === 'bot') post({ id: req.id, type: 'bot', col: await botMove(req.moves, req.bot) });
     else if (req.type === 'daily') post({ id: req.id, type: 'daily', puzzle: dailyPuzzle(req.dateKey) });
     else if (req.type === 'review') post({ id: req.id, type: 'review', review: review(req.moves, post, req.id) });
   } catch (err) {

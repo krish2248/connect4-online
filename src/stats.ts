@@ -17,7 +17,7 @@ export const BOTS: Record<BotId, { name: string; rating: number; avatar: string;
   rookie: { name: 'Rookie', rating: 800, avatar: '🐣', blurb: 'Plays anything that doesn’t lose on the spot. Mostly.', line: 'Is it the one with the four in a row?', win: 'Wait, I won? I won!', lose: 'Good game! I was mostly guessing.' },
   club: { name: 'Club Player', rating: 1200, avatar: '♟️', blurb: 'Looks four moves ahead. Sometimes gets distracted.', line: 'I play every Thursday at the community centre.', win: 'Centre column. Always the centre column.', lose: 'Hm. I should have seen that diagonal.' },
   expert: { name: 'Expert', rating: 1550, avatar: '🦉', blurb: 'Seven moves deep, no mercy, no randomness.', line: 'I’ve already counted every threat on the board.', win: 'Zugzwang. Look it up.', lose: 'Impressive. Few find that line.' },
-  grandmaster: { name: 'Grandmaster', rating: 2100, avatar: '🧠', blurb: 'Plays perfectly once the position is solvable. Connect 4 is a solved game.', line: 'Connect 4 was solved in 1988. I’ve read the proof.', win: 'Perfect play leaves nothing to chance.', lose: 'You beat a solver. Screenshot this.' },
+  grandmaster: { name: 'Grandmaster', rating: 2100, avatar: '🧠', blurb: 'Plays perfectly from the first move. Your only chance is to start in the centre and make no mistake.', line: 'Connect 4 was solved in 1988. I’ve read the proof.', win: 'Perfect play leaves nothing to chance.', lose: 'You beat a solver. Screenshot this.' },
 };
 
 export const records = (): GameRecord[] => store.get<GameRecord[]>('c4:games', []);

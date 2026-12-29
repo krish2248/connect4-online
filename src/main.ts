@@ -85,7 +85,7 @@ function home(): void {
     <h2>How to play — and how to win</h2>
     <p>Players take turns dropping discs into a 7-column, 6-row grid. The first to line up four — across, down or diagonally — wins. If the grid fills with no four, it's a draw.</p>
     <h3>Connect 4 is solved</h3>
-    <p>In 1988 James D. Allen and Victor Allis independently proved that the first player can force a win by starting in the centre column. Start anywhere else and perfect play by the second player draws or wins. This site's Grandmaster and practice hints use a solver in the style of Pascal Pons' — negamax with alpha-beta pruning, a transposition table and move ordering — running in your browser.</p>
+    <p>In 1988 James D. Allen and Victor Allis independently proved that the first player can force a win by starting in the centre column. Start anywhere else and perfect play by the second player draws or wins. This site's Grandmaster plays from a precomputed opening book and then, like the practice hints, uses a solver in the style of Pascal Pons' — negamax with alpha-beta pruning, a transposition table and move ordering — running in your browser.</p>
     <h3>Three ideas that win games</h3>
     <ul>
       <li><b>Own the centre.</b> The middle column is part of more possible fours than any other; discs there do double duty.</li>

@@ -108,6 +108,20 @@ export class Solver {
     }
   }
 
+  /** 1 = the side to move wins, 0 = draw, -1 = loses, null = budget ran out. Much faster than an exact score. */
+  outcome(original: Position, budget = Infinity): number | null {
+    if (original.canWinNext()) return 1;
+    this.nodes = 0;
+    this.budget = budget;
+    try {
+      if (this.negamax(original.clone(), 0, 1) > 0) return 1;
+      return this.negamax(original.clone(), -1, 0) < 0 ? -1 : 0;
+    } catch (e) {
+      if (e instanceof OutOfBudget) return null;
+      throw e;
+    }
+  }
+
   /**
    * Score of each column for the side to move (null = full column, undefined = unknown).
    * Positive = win, 0 = draw, negative = loss.
